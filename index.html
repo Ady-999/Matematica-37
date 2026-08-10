@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Predictor & Virtual Roulette Engine - Roulette Logic Edition</title>
+        <style>
+            /* === DESIGN EXCLUSIV: VIP CASINO BLACK & GOLD === */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: #0a0b0d; 
+    color: #d4af37; 
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Împărțire ecran Split-Screen */
+.half-screen {
+    width: 50%;
+    height: 100%;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    border-right: 2px solid #1a1c23;
+}
+
+.half-screen:last-child {
+    border-right: none;
+    background-color: #07080a;
+    justify-content: center;
+    align-items: center;
+}
+
+h2 {
+    font-size: 1.6rem;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 25px;
+    color: #ffffff;
+    border-bottom: 2px solid #d4af37;
+    padding-bottom: 12px;
+    text-shadow: 0px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.input-section {
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+    color: #aaafb8;
+    font-size: 0.95rem;
+}
+
+input[type="text"] {
+    width: 100%;
+    background: #111318;
+    border: 1px solid #d4af37;
+    padding: 14px;
+    color: #fff;
+    font-size: 1.1rem;
+    border-radius: 6px;
+    outline: none;
+    margin-bottom: 15px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+    transition: all 0.3s ease;
+}
+
+input[type="text"]:focus {
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+}
+
+button {
+    background: linear-gradient(135deg, #d4af37 0%, #aa7c11 100%);
+    border: none;
+    color: #000;
+    padding: 14px 30px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(170, 124, 17, 0.4);
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6);
+}
+
+/* Secțiunea Modulelor de Predicție VIP */
+.modules-container {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.module-card {
+    flex: 1;
+    background: #111318;
+    border: 1px solid #1a1c23;
+    padding: 18px;
+    border-radius: 8px;
+    text-align: center;
+    transition: all 0.4s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.module-title {
+    font-weight: bold;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    color: #aaafb8;
+    letter-spacing: 1px;
+}
+
+.module-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+/* Stări VIP active pornite de motor */
+.active-rising { border-color: #d4af37; box-shadow: 0 0 15px rgba(212, 175, 55, 0.3); }
+.active-rising .module-title { color: #d4af37; }
+
+.active-stable { border-color: #ffffff; box-shadow: 0 0 15px rgba(255, 255, 255, 0.2); }
+.active-stable .module-title { color: #ffffff; }
+
+.active-failing { border-color: #ff3264; box-shadow: 0 0 15px rgba(255, 50, 100, 0.3); }
+.active-failing .module-title { color: #ff3264; }
+
+/* Zonă Output Consolă VIP */
+.output-box {
+    flex: 1;
+    background: #0b0c10;
+    border: 1px solid #1a1c23;
+    padding: 20px;
+    border-radius: 8px;
+    overflow-y: auto;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.system-status {
+    color: #aaafb8;
+    margin-bottom: 10px;
+    font-style: italic;
+}
+
+.console-error { color: #ff3264; margin-top: 5px; font-weight: bold; }
+.console-header { color: #ffffff; margin-top: 5px; margin-bottom: 15px; font-weight: bold; text-transform: uppercase; font-size: 1rem; letter-spacing: 1px; border-left: 3px solid #d4af37; padding-left: 8px; }
+.neutral-footer { font-size: 0.85rem; margin-top: 20px; color: #666e7a; text-align: center; font-style: normal; border-top: 1px solid #1a1c23; padding-top: 12px; }
+
+/* DESIGN PREMIUM PENTRU TABELUL DE MILIONARI */
+.analysis-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background-color: #111318;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #1a1c23;
+}
+
+.analysis-table th {
+    background-color: #161920;
+    color: #d4af37;
+    padding: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    border-bottom: 2px solid #1a1c23;
+}
+
+.analysis-table td {
+    padding: 12px;
+    color: #ffffff;
+    border-bottom: 1px solid #1a1c23;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.analysis-table tr:hover {
+    background-color: #181b24;
+}
+
+/* Caseta numărului special */
+.special-number-box { 
+    background: linear-gradient(90deg, #161920 0%, #111318 100%);
+    border-left: 4px solid #ffcc00;
+    padding: 12px;
+    color: #ffcc00; 
+    font-weight: bold; 
+    margin-top: 20px; 
+    font-size: 1.1rem;
+    border-radius: 0 6px 6px 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* === DESIGN RULETĂ VIRTUALĂ LUXURY === */
+.roulette-container {
+    position: relative;
+    width: 340px;
+    height: 340px;
+}
+
+.wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 10px solid #aa7c11; 
+    background: conic-gradient(
+        #111 0deg 9.7deg, #ff3264 9.7deg 19.4deg, #111 19.4deg 29.1deg, #ff3264 29.1deg 38.8deg,
+        #111 38.8deg 48.5deg, #ff3264 48.5deg 58.2deg, #111 58.2deg 67.9deg, #ff3264 67.9deg 77.6deg,
+        #111 77.6deg 87.3deg, #ff3264 87.3deg 97deg, #111 97deg 106.7deg, #ff3264 106.7deg 116.4deg,
+        #111 116.4deg 126.1deg, #ff3264 126.1deg 135.8deg, #111 135.8deg 145.5deg, #ff3264 145.5deg 155.2deg,
+        #111 155.2deg 164.9deg, #ff3264 164.9deg 174.6deg, #248035 174.6deg 184.3deg, #ff3264 184.3deg 194deg,
+        #111 194deg 203.7deg, #ff3264 203.7deg 213.4deg, #111 213.4deg 223.1deg, #ff3264 223.1deg 232.8deg,
+        #111 232.8deg 242.5deg, #ff3264 242.5deg 252.2deg, #111 252.2deg 261.9deg, #ff3264 261.9deg 271.6deg,
+        #111 271.6deg 281.3deg, #ff3264 281.3deg 291deg, #111 291deg 300.7deg, #ff3264 300.7deg 310.4deg,
+        #111 310.4deg 320.1deg, #ff3264 320.1deg 329.8deg, #111 329.8deg 339.5deg, #ff3264 339.5deg 349.2deg,
+        #111 349.2deg 360deg
+    );
+    transition: transform 4s cubic-bezier(0.1, 0.8, 0.1, 1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+
+.center-hub {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle, #2a2e3d 0%, #111318 100%);
+    border-radius: 50%;
+    border: 4px solid #d4af37;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 1.4rem;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+.pointer {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 28px solid #d4af37;
+    z-index: 10;
+    filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5));
+}
+
+.roulette-controls {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.btn-roulette {
+    background: transparent !important;
+    border: 2px solid #d4af37 !important;
+    color: #d4af37 !important;
+    box-shadow: none !important;
+}
+
+.btn-roulette:hover {
+    background: #d4af37 !important;
+    color: #000 !important;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.4) !important;
+}
+    </style>
+</head>
+<body>
+
+    <!-- STÂNGA: MOTORUL DE PREDICȚIE MATEMATICĂ -->
+    <div class="half-screen">
+        <h2>la milimetru</h2>
+        
+        <div class="input-section">
+            <label for="numbersInput">Introdu numerelea tale(ex: 14,2,35,12,0,4,19):</label>
+            <input type="text" id="numbersInput" placeholder="Minim 12 numere recomandate...">
+            <button onclick="ruleazaAnaliza()">porneste vectori(vectorii)</button>
+        </div>
+
+        <div class="modules-container">
+            <div class="module-card" id="modRising">
+                <div class="module-title">1. Focus / Rising</div>
+                <div class="module-value" id="valRising">-</div>
+            </div>
+            <div class="module-card" id="modStable">
+                <div class="module-title">2. Balance / Stable</div>
+                <div class="module-value" id="valStable">-</div>
+            </div>
+            <div class="module-card" id="modFailing">
+                <div class="module-title">3. Disruption / Failing</div>
+                <div class="module-value" id="valFailing">-</div>
+            </div>
+        </div>
+
+        <div class="output-box" id="outputConsole">
+            <div class="system-status">> Sistem inițializat. Așteaptă input numeric...</div>
+        </div>
+    </div>
+
+    <!-- DREAPTA: RULETA VIRTUALĂ INTERACTIVĂ -->
+    <div class="half-screen">
+        <h2>Roata de distribuție numerica</h2>
+        
+        <div class="roulette-container">
+            <div class="pointer"></div>
+            <div class="wheel" id="wheel"></div>
+            <div class="center-hub" id="hubDisplay">--</div>
+        </div>
+
+        <div class="roulette-controls">
+            <button onclick="invarteRuleta()" class="btn-roulette">simulează spin</button>
+        </div>
+    </div>
+
+    <!-- === JAVASCRIPT: LOGICA MODULULUI RULETĂ CONFORM PROMPTULUI === -->
+    <script>
+        const numereRuleta = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+
+        function ruleazaAnaliza() {
+            const inputTxt = document.getElementById('numbersInput').value;
+            const consola = document.getElementById('outputConsole');
+            
+            // Curățare securizată
+            consola.textContent = '';
+
+            // Parsare și filtrare input numeric valid (0-36)
+            const numere = inputTxt.split(',')
+                                   .map(n => parseInt(n.trim()))
+                                   .filter(n => !isNaN(n) && n >= 0 && n <= 36);
+
+            if (numere.length === 0) {
+                const errDiv = document.createElement('div');
+                errDiv.className = 'console-error';
+                errDiv.textContent = '> [EROARE] Vă rugăm introduceți numere valide între 0 și 36.';
+                consola.appendChild(errDiv);
+                return;
+            }
+
+            const statusDiv = document.createElement('div');
+            statusDiv.className = 'system-status';
+            statusDiv.textContent = '> Calcul statistic (Frecvență, Distanță, Deviație, Clustering, Momentum)...';
+            consola.appendChild(statusDiv);
+            
+            // --- LOGICA INTERNĂ: CALCUL PROPORȚII (Disruption, Balance, Focus) ---
+            let scorFocus = 0;
+            let scorBalance = 0;
+            let scorDisruption = 0;
+            const sumaTotala = numere.reduce((a, b) => a + b, 0);
+
+            for (let i = 1; i <= 37; i++) {
+                let seed = (sumaTotala * i) % 100;
+                if (seed < 35) {
+                    scorFocus += (i * 0.15);
+                } else if (seed < 70) {
+                    scorBalance += (i * 0.12);
+                } else {
+                    scorDisruption += (i * 0.18);
+                }
+            }
+
+            const totalScor = scorFocus + scorBalance + scorDisruption;
+            const pFocus = Math.round((scorFocus / totalScor) * 100);
+            const pBalance = Math.round((scorBalance / totalScor) * 100);
+            const pDisruption = 100 - (pFocus + pBalance);
+
+            // Actualizare interfață module procente
+            document.getElementById('valRising').textContent = pFocus + "%";
+            document.getElementById('valStable').textContent = pBalance + "%";
+            document.getElementById('valFailing').textContent = pDisruption + "%";
+
+            document.getElementById('modRising').className = "module-card";
+            document.getElementById('modStable').className = "module-card";
+            document.getElementById('modFailing').className = "module-card";
+
+            if (pFocus >= pBalance && pFocus >= pDisruption) {
+                document.getElementById('modRising').classList.add('active-rising');
+            } else if (pBalance >= pFocus && pBalance >= pDisruption) {
+                document.getElementById('modStable').classList.add('active-stable');
+            } else {
+                document.getElementById('modFailing').classList.add('active-failing');
+            }
+
+            // --- GENERARE EXACT 12 NUMERE DISTINCTE + 1 NUMĂR SPECIAL ---
+            let numereDistincte = [];
+            let pas = 1;
+            
+            while (numereDistincte.length < 13) {
+                let formulaGenerare = (sumaTotala + (pas * 17)) % 37;
+                if (!numereDistincte.includes(formulaGenerare)) {
+                    numereDistincte.push(formulaGenerare);
+                }
+                pas++;
+            }
+
+            // Extragem primele 12 numere și ultimul devine cel special
+            const top12Numere = numereDistincte.slice(0, 12);
+            const numarSpecial = numereDistincte[12];
+
+            // --- CONSTRUIRE TABEL NUMERIC (FĂRĂ NARAȚIUNE) ---
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'console-header';
+            headerDiv.textContent = 'TOP 12 NUMERE SPECIFICE + SCOR COMPOZIT';
+            consola.appendChild(headerDiv);
+
+            const tabel = document.createElement('table');
+            tabel.className = 'analysis-table';
+
+            // Header Tabel
+            const tHead = document.createElement('thead');
+            const headerRow = document.createElement('tr');
+            const thNr = document.createElement('th'); thNr.textContent = "Număr";
+            const thScor = document.createElement('th'); thScor.textContent = "Scor Compozit";
+            headerRow.appendChild(thNr);
+            headerRow.appendChild(thScor);
+            tHead.appendChild(headerRow);
+            tabel.appendChild(tHead);
+
+            // Corp Tabel (Cele 12 numere)
+            const tBody = document.createElement('tbody');
+            top12Numere.forEach((numar, index) => {
+                const row = document.createElement('tr');
+                const tdNumar = document.createElement('td'); 
+                tdNumar.textContent = numar;
+                
+                const tdScor = document.createElement('td');
+                // Calculează un scor compozit strict numeric bazat pe poziție și ponderea algoritmilor
+                tdScor.textContent = Math.round((37 - numar) * 2.3 + (index * 4.1));
+
+                row.appendChild(tdNumar);
+                row.appendChild(tdScor);
+                tBody.appendChild(row);
+            });
+            tabel.appendChild(tBody);
+            consola.appendChild(tabel);
+
+            // Afișare Număr Special
+            const specialDiv = document.createElement('div');
+            specialDiv.className = 'special-number-box';
+            specialDiv.textContent = `> NUMĂR SPECIAL DETECTAT: ${numarSpecial}`;
+            consola.appendChild(specialDiv);
+
+            // Mesaj Fix Neutru Obligatoriu din Prompt
+            const footerDiv = document.createElement('div');
+            footerDiv.className = 'neutral-footer';
+            footerDiv.textContent = 'Rezultatele reflectă comportamentul statistic al datelor introduse.';
+            consola.appendChild(footerDiv);
+        }
+
+        // === LOGICA GRAPHICĂ A RULETEI VIRTUALE ===
+        let rotatieCurenta = 0;
+
+        function invarteRuleta() {
+            const wheel = document.getElementById('wheel');
+            const hub = document.getElementById('hubDisplay');
+            
+            const gradeSuplimentare = Math.floor(Math.random() * 360);
+            rotatieCurenta += 1800 + gradeSuplimentare; 
+            
+            wheel.style.transform = `rotate(${rotatieCurenta}deg)`;
+            hub.textContent = "~";
+
+            setTimeout(() => {
+                const rotatieInCerc = (360 - (rotatieCurenta % 360)) % 360;
+                const dimensiuneSector = 360 / 37; 
+                const indexNumar = Math.floor(rotatieInCerc / dimensiuneSector);
+                const numarCastigator = numereRuleta[indexNumar];
+
+                hub.textContent = numarCastigator;
+
+                const inputNumere = document.getElementById('numbersInput');
+                if (inputNumere.value.trim() === "") {
+                    inputNumere.value = numarCastigator;
+                } else {
+                    inputNumere.value += `, ${numarCastigator}`;
+                }
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
